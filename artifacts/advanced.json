@@ -1,0 +1,962 @@
+{
+  "source": "UCI German Credit via OpenML credit-g (cached CSV)",
+  "seed": 42,
+  "features": [
+    "checking_status",
+    "credit_history",
+    "savings_status",
+    "duration",
+    "property_magnitude",
+    "employment",
+    "purpose",
+    "other_payment_plans",
+    "housing",
+    "age",
+    "credit_amount",
+    "installment_commitment",
+    "job"
+  ],
+  "split": {
+    "train_n": 700,
+    "test_n": 300
+  },
+  "models": {
+    "scorecard_lr": {
+      "train": {
+        "auc": 0.8187,
+        "gini": 0.6374,
+        "ks": 0.5129,
+        "accuracy@0.5": 0.7614,
+        "precision@0.5": 0.6352,
+        "recall@0.5": 0.481,
+        "f1@0.5": 0.5474,
+        "confusion@0.5": [
+          [
+            432,
+            58
+          ],
+          [
+            109,
+            101
+          ]
+        ],
+        "bad_rate": 0.3,
+        "n": 700,
+        "brier": 0.1549,
+        "logloss": 0.4668
+      },
+      "test": {
+        "auc": 0.7919,
+        "gini": 0.5838,
+        "ks": 0.473,
+        "accuracy@0.5": 0.78,
+        "precision@0.5": 0.6935,
+        "recall@0.5": 0.4778,
+        "f1@0.5": 0.5658,
+        "confusion@0.5": [
+          [
+            191,
+            19
+          ],
+          [
+            47,
+            43
+          ]
+        ],
+        "bad_rate": 0.3,
+        "n": 300,
+        "brier": 0.1622,
+        "logloss": 0.4928
+      }
+    },
+    "xgboost": {
+      "train": {
+        "auc": 0.9721,
+        "gini": 0.9442,
+        "ks": 0.8306,
+        "accuracy@0.5": 0.9329,
+        "precision@0.5": 0.9454,
+        "recall@0.5": 0.8238,
+        "f1@0.5": 0.8804,
+        "confusion@0.5": [
+          [
+            480,
+            10
+          ],
+          [
+            37,
+            173
+          ]
+        ],
+        "bad_rate": 0.3,
+        "n": 700,
+        "brier": 0.0731,
+        "logloss": 0.2632
+      },
+      "test": {
+        "auc": 0.7756,
+        "gini": 0.5512,
+        "ks": 0.4762,
+        "accuracy@0.5": 0.7333,
+        "precision@0.5": 0.5694,
+        "recall@0.5": 0.4556,
+        "f1@0.5": 0.5062,
+        "confusion@0.5": [
+          [
+            179,
+            31
+          ],
+          [
+            49,
+            41
+          ]
+        ],
+        "bad_rate": 0.3,
+        "n": 300,
+        "brier": 0.1736,
+        "logloss": 0.5212
+      }
+    },
+    "lightgbm": {
+      "train": {
+        "auc": 0.9558,
+        "gini": 0.9116,
+        "ks": 0.7993,
+        "accuracy@0.5": 0.8986,
+        "precision@0.5": 0.9017,
+        "recall@0.5": 0.7429,
+        "f1@0.5": 0.8146,
+        "confusion@0.5": [
+          [
+            473,
+            17
+          ],
+          [
+            54,
+            156
+          ]
+        ],
+        "bad_rate": 0.3,
+        "n": 700,
+        "brier": 0.0872,
+        "logloss": 0.2995
+      },
+      "test": {
+        "auc": 0.7656,
+        "gini": 0.5312,
+        "ks": 0.4619,
+        "accuracy@0.5": 0.7233,
+        "precision@0.5": 0.5538,
+        "recall@0.5": 0.4,
+        "f1@0.5": 0.4645,
+        "confusion@0.5": [
+          [
+            181,
+            29
+          ],
+          [
+            54,
+            36
+          ]
+        ],
+        "bad_rate": 0.3,
+        "n": 300,
+        "brier": 0.176,
+        "logloss": 0.527
+      }
+    }
+  },
+  "cv5_auc": {
+    "scorecard_lr": {
+      "mean": 0.7815,
+      "std": 0.0232,
+      "folds": [
+        0.8017,
+        0.7583,
+        0.7518,
+        0.8105,
+        0.7855
+      ]
+    },
+    "xgboost": {
+      "mean": 0.7811,
+      "std": 0.0196,
+      "folds": [
+        0.7824,
+        0.7493,
+        0.7731,
+        0.8073,
+        0.7936
+      ]
+    },
+    "lightgbm": {
+      "mean": 0.7792,
+      "std": 0.0147,
+      "folds": [
+        0.7894,
+        0.7602,
+        0.7677,
+        0.8011,
+        0.7774
+      ]
+    }
+  },
+  "shap": {
+    "model": "xgboost",
+    "explainer": "shap.TreeExplainer (exact)",
+    "mean_abs_shap_by_feature": {
+      "checking_status": 0.4829,
+      "savings_status": 0.4618,
+      "credit_amount": 0.4356,
+      "age": 0.3358,
+      "duration": 0.3165,
+      "other_payment_plans": 0.2722,
+      "property_magnitude": 0.2624,
+      "installment_commitment": 0.2236,
+      "credit_history": 0.1987,
+      "housing": 0.1462,
+      "purpose": 0.1298,
+      "employment": 0.1164,
+      "job": 0.0838
+    },
+    "top_encoded_columns": {
+      "checking_status_no checking": 0.7271,
+      "purpose_used car": 0.6001,
+      "purpose_education": 0.5653,
+      "employment_4<=X<7": 0.4817,
+      "credit_amount": 0.4356,
+      "other_payment_plans_bank": 0.3837,
+      "credit_history_critical/other existing credit": 0.3742,
+      "age": 0.3358
+    },
+    "riskiest_test_applicant": {
+      "prob_default_xgboost": 0.9401,
+      "base_value_logodds": -0.8451,
+      "sum_shap_plus_base": 1.0165,
+      "model_margin_logodds": 1.0165,
+      "top_contributions": [
+        {
+          "feature": "checking_status_no checking",
+          "shap": -0.5801
+        },
+        {
+          "feature": "purpose_used car",
+          "shap": -0.5618
+        },
+        {
+          "feature": "other_payment_plans_bank",
+          "shap": 0.5116
+        },
+        {
+          "feature": "credit_amount",
+          "shap": 0.5102
+        },
+        {
+          "feature": "purpose_education",
+          "shap": 0.4966
+        }
+      ],
+      "grouped_contributions": {
+        "credit_amount": 0.5102,
+        "savings_status": -0.4703,
+        "age": 0.4267,
+        "other_payment_plans": 0.393,
+        "duration": 0.366,
+        "checking_status": -0.3398
+      },
+      "note": "one-hot SHAP includes absence-of-category columns; grouped_contributions sums them back per original feature"
+    },
+    "scorecard_equivalent": "scorecard points per bin are its exact additive explanation (coef x WOE x factor); SHAP is needed only because GBDT has no closed-form decomposition"
+  },
+  "thresholds_scorecard": {
+    "cost_matrix_note": "German Credit official FN:FP = 5:1",
+    "by_cost_ratio": {
+      "fn_fp_1_1": {
+        "chosen_on_train_threshold": 0.44,
+        "train": {
+          "threshold": 0.44,
+          "confusion": [
+            [
+              420,
+              70
+            ],
+            [
+              92,
+              118
+            ]
+          ],
+          "approval_rate": 0.7314,
+          "bad_rate_approved": 0.1797,
+          "recall_bad": 0.5619,
+          "precision_bad": 0.6277,
+          "total_cost": 162.0,
+          "cost_per_applicant": 0.2314
+        },
+        "test": {
+          "threshold": 0.44,
+          "confusion": [
+            [
+              180,
+              30
+            ],
+            [
+              44,
+              46
+            ]
+          ],
+          "approval_rate": 0.7467,
+          "bad_rate_approved": 0.1964,
+          "recall_bad": 0.5111,
+          "precision_bad": 0.6053,
+          "total_cost": 74.0,
+          "cost_per_applicant": 0.2467
+        },
+        "test_cost_at_0.5": 0.22
+      },
+      "fn_fp_3_1": {
+        "chosen_on_train_threshold": 0.25,
+        "train": {
+          "threshold": 0.25,
+          "confusion": [
+            [
+              326,
+              164
+            ],
+            [
+              32,
+              178
+            ]
+          ],
+          "approval_rate": 0.5114,
+          "bad_rate_approved": 0.0894,
+          "recall_bad": 0.8476,
+          "precision_bad": 0.5205,
+          "total_cost": 260.0,
+          "cost_per_applicant": 0.3714
+        },
+        "test": {
+          "threshold": 0.25,
+          "confusion": [
+            [
+              136,
+              74
+            ],
+            [
+              18,
+              72
+            ]
+          ],
+          "approval_rate": 0.5133,
+          "bad_rate_approved": 0.1169,
+          "recall_bad": 0.8,
+          "precision_bad": 0.4932,
+          "total_cost": 128.0,
+          "cost_per_applicant": 0.4267
+        },
+        "test_cost_at_0.5": 0.5333
+      },
+      "fn_fp_5_1": {
+        "chosen_on_train_threshold": 0.17,
+        "train": {
+          "threshold": 0.17,
+          "confusion": [
+            [
+              264,
+              226
+            ],
+            [
+              14,
+              196
+            ]
+          ],
+          "approval_rate": 0.3971,
+          "bad_rate_approved": 0.0504,
+          "recall_bad": 0.9333,
+          "precision_bad": 0.4645,
+          "total_cost": 296.0,
+          "cost_per_applicant": 0.4229
+        },
+        "test": {
+          "threshold": 0.17,
+          "confusion": [
+            [
+              108,
+              102
+            ],
+            [
+              13,
+              77
+            ]
+          ],
+          "approval_rate": 0.4033,
+          "bad_rate_approved": 0.1074,
+          "recall_bad": 0.8556,
+          "precision_bad": 0.4302,
+          "total_cost": 167.0,
+          "cost_per_applicant": 0.5567
+        },
+        "test_cost_at_0.5": 0.8467
+      },
+      "fn_fp_10_1": {
+        "chosen_on_train_threshold": 0.16,
+        "train": {
+          "threshold": 0.16,
+          "confusion": [
+            [
+              254,
+              236
+            ],
+            [
+              13,
+              197
+            ]
+          ],
+          "approval_rate": 0.3814,
+          "bad_rate_approved": 0.0487,
+          "recall_bad": 0.9381,
+          "precision_bad": 0.455,
+          "total_cost": 366.0,
+          "cost_per_applicant": 0.5229
+        },
+        "test": {
+          "threshold": 0.16,
+          "confusion": [
+            [
+              105,
+              105
+            ],
+            [
+              10,
+              80
+            ]
+          ],
+          "approval_rate": 0.3833,
+          "bad_rate_approved": 0.087,
+          "recall_bad": 0.8889,
+          "precision_bad": 0.4324,
+          "total_cost": 205.0,
+          "cost_per_applicant": 0.6833
+        },
+        "test_cost_at_0.5": 1.63
+      }
+    },
+    "reference_points": {
+      "youden_train": {
+        "threshold": 0.2502,
+        "test_fn_fp_5_1": {
+          "threshold": 0.2502,
+          "confusion": [
+            [
+              136,
+              74
+            ],
+            [
+              18,
+              72
+            ]
+          ],
+          "approval_rate": 0.5133,
+          "bad_rate_approved": 0.1169,
+          "recall_bad": 0.8,
+          "precision_bad": 0.4932,
+          "total_cost": 164.0,
+          "cost_per_applicant": 0.5467
+        }
+      },
+      "max_f1_train": {
+        "threshold": 0.25,
+        "test_fn_fp_5_1": {
+          "threshold": 0.25,
+          "confusion": [
+            [
+              136,
+              74
+            ],
+            [
+              18,
+              72
+            ]
+          ],
+          "approval_rate": 0.5133,
+          "bad_rate_approved": 0.1169,
+          "recall_bad": 0.8,
+          "precision_bad": 0.4932,
+          "total_cost": 164.0,
+          "cost_per_applicant": 0.5467
+        }
+      },
+      "default_0.5": {
+        "threshold": 0.5,
+        "test_fn_fp_5_1": {
+          "threshold": 0.5,
+          "confusion": [
+            [
+              191,
+              19
+            ],
+            [
+              47,
+              43
+            ]
+          ],
+          "approval_rate": 0.7933,
+          "bad_rate_approved": 0.1975,
+          "recall_bad": 0.4778,
+          "precision_bad": 0.6935,
+          "total_cost": 254.0,
+          "cost_per_applicant": 0.8467
+        }
+      }
+    },
+    "test_cost_curve_fn_fp_5_1": [
+      {
+        "threshold": 0.1,
+        "cost_per_applicant": 0.5567,
+        "approval_rate": 0.2433
+      },
+      {
+        "threshold": 0.15,
+        "cost_per_applicant": 0.5433,
+        "approval_rate": 0.3567
+      },
+      {
+        "threshold": 0.2,
+        "cost_per_applicant": 0.5367,
+        "approval_rate": 0.4433
+      },
+      {
+        "threshold": 0.25,
+        "cost_per_applicant": 0.5467,
+        "approval_rate": 0.5133
+      },
+      {
+        "threshold": 0.3,
+        "cost_per_applicant": 0.6033,
+        "approval_rate": 0.5567
+      },
+      {
+        "threshold": 0.35,
+        "cost_per_applicant": 0.66,
+        "approval_rate": 0.64
+      },
+      {
+        "threshold": 0.4,
+        "cost_per_applicant": 0.7333,
+        "approval_rate": 0.7067
+      },
+      {
+        "threshold": 0.45,
+        "cost_per_applicant": 0.83,
+        "approval_rate": 0.75
+      },
+      {
+        "threshold": 0.5,
+        "cost_per_applicant": 0.8467,
+        "approval_rate": 0.7933
+      },
+      {
+        "threshold": 0.55,
+        "cost_per_applicant": 0.99,
+        "approval_rate": 0.83
+      },
+      {
+        "threshold": 0.6,
+        "cost_per_applicant": 1.0967,
+        "approval_rate": 0.8633
+      },
+      {
+        "threshold": 0.65,
+        "cost_per_applicant": 1.1833,
+        "approval_rate": 0.8967
+      },
+      {
+        "threshold": 0.7,
+        "cost_per_applicant": 1.2467,
+        "approval_rate": 0.9333
+      },
+      {
+        "threshold": 0.75,
+        "cost_per_applicant": 1.37,
+        "approval_rate": 0.97
+      },
+      {
+        "threshold": 0.8,
+        "cost_per_applicant": 1.42,
+        "approval_rate": 0.98
+      }
+    ]
+  },
+  "thresholds_xgboost": {
+    "cost_matrix_note": "German Credit official FN:FP = 5:1",
+    "by_cost_ratio": {
+      "fn_fp_1_1": {
+        "chosen_on_train_threshold": 0.47,
+        "train": {
+          "threshold": 0.47,
+          "confusion": [
+            [
+              474,
+              16
+            ],
+            [
+              29,
+              181
+            ]
+          ],
+          "approval_rate": 0.7186,
+          "bad_rate_approved": 0.0577,
+          "recall_bad": 0.8619,
+          "precision_bad": 0.9188,
+          "total_cost": 45.0,
+          "cost_per_applicant": 0.0643
+        },
+        "test": {
+          "threshold": 0.47,
+          "confusion": [
+            [
+              174,
+              36
+            ],
+            [
+              48,
+              42
+            ]
+          ],
+          "approval_rate": 0.74,
+          "bad_rate_approved": 0.2162,
+          "recall_bad": 0.4667,
+          "precision_bad": 0.5385,
+          "total_cost": 84.0,
+          "cost_per_applicant": 0.28
+        },
+        "test_cost_at_0.5": 0.2667
+      },
+      "fn_fp_3_1": {
+        "chosen_on_train_threshold": 0.38,
+        "train": {
+          "threshold": 0.38,
+          "confusion": [
+            [
+              453,
+              37
+            ],
+            [
+              21,
+              189
+            ]
+          ],
+          "approval_rate": 0.6771,
+          "bad_rate_approved": 0.0443,
+          "recall_bad": 0.9,
+          "precision_bad": 0.8363,
+          "total_cost": 100.0,
+          "cost_per_applicant": 0.1429
+        },
+        "test": {
+          "threshold": 0.38,
+          "confusion": [
+            [
+              168,
+              42
+            ],
+            [
+              40,
+              50
+            ]
+          ],
+          "approval_rate": 0.6933,
+          "bad_rate_approved": 0.1923,
+          "recall_bad": 0.5556,
+          "precision_bad": 0.5435,
+          "total_cost": 162.0,
+          "cost_per_applicant": 0.54
+        },
+        "test_cost_at_0.5": 0.5933
+      },
+      "fn_fp_5_1": {
+        "chosen_on_train_threshold": 0.27,
+        "train": {
+          "threshold": 0.27,
+          "confusion": [
+            [
+              408,
+              82
+            ],
+            [
+              10,
+              200
+            ]
+          ],
+          "approval_rate": 0.5971,
+          "bad_rate_approved": 0.0239,
+          "recall_bad": 0.9524,
+          "precision_bad": 0.7092,
+          "total_cost": 132.0,
+          "cost_per_applicant": 0.1886
+        },
+        "test": {
+          "threshold": 0.27,
+          "confusion": [
+            [
+              152,
+              58
+            ],
+            [
+              27,
+              63
+            ]
+          ],
+          "approval_rate": 0.5967,
+          "bad_rate_approved": 0.1508,
+          "recall_bad": 0.7,
+          "precision_bad": 0.5207,
+          "total_cost": 193.0,
+          "cost_per_applicant": 0.6433
+        },
+        "test_cost_at_0.5": 0.92
+      },
+      "fn_fp_10_1": {
+        "chosen_on_train_threshold": 0.21,
+        "train": {
+          "threshold": 0.21,
+          "confusion": [
+            [
+              364,
+              126
+            ],
+            [
+              3,
+              207
+            ]
+          ],
+          "approval_rate": 0.5243,
+          "bad_rate_approved": 0.0082,
+          "recall_bad": 0.9857,
+          "precision_bad": 0.6216,
+          "total_cost": 156.0,
+          "cost_per_applicant": 0.2229
+        },
+        "test": {
+          "threshold": 0.21,
+          "confusion": [
+            [
+              137,
+              73
+            ],
+            [
+              18,
+              72
+            ]
+          ],
+          "approval_rate": 0.5167,
+          "bad_rate_approved": 0.1161,
+          "recall_bad": 0.8,
+          "precision_bad": 0.4966,
+          "total_cost": 253.0,
+          "cost_per_applicant": 0.8433
+        },
+        "test_cost_at_0.5": 1.7367
+      }
+    },
+    "reference_points": {
+      "youden_train": {
+        "threshold": 0.456,
+        "test_fn_fp_5_1": {
+          "threshold": 0.456,
+          "confusion": [
+            [
+              174,
+              36
+            ],
+            [
+              45,
+              45
+            ]
+          ],
+          "approval_rate": 0.73,
+          "bad_rate_approved": 0.2055,
+          "recall_bad": 0.5,
+          "precision_bad": 0.5556,
+          "total_cost": 261.0,
+          "cost_per_applicant": 0.87
+        }
+      },
+      "max_f1_train": {
+        "threshold": 0.47,
+        "test_fn_fp_5_1": {
+          "threshold": 0.47,
+          "confusion": [
+            [
+              174,
+              36
+            ],
+            [
+              48,
+              42
+            ]
+          ],
+          "approval_rate": 0.74,
+          "bad_rate_approved": 0.2162,
+          "recall_bad": 0.4667,
+          "precision_bad": 0.5385,
+          "total_cost": 276.0,
+          "cost_per_applicant": 0.92
+        }
+      },
+      "default_0.5": {
+        "threshold": 0.5,
+        "test_fn_fp_5_1": {
+          "threshold": 0.5,
+          "confusion": [
+            [
+              179,
+              31
+            ],
+            [
+              49,
+              41
+            ]
+          ],
+          "approval_rate": 0.76,
+          "bad_rate_approved": 0.2149,
+          "recall_bad": 0.4556,
+          "precision_bad": 0.5694,
+          "total_cost": 276.0,
+          "cost_per_applicant": 0.92
+        }
+      }
+    },
+    "test_cost_curve_fn_fp_5_1": [
+      {
+        "threshold": 0.1,
+        "cost_per_applicant": 0.5333,
+        "approval_rate": 0.3267
+      },
+      {
+        "threshold": 0.15,
+        "cost_per_applicant": 0.5767,
+        "approval_rate": 0.4433
+      },
+      {
+        "threshold": 0.2,
+        "cost_per_applicant": 0.5533,
+        "approval_rate": 0.5067
+      },
+      {
+        "threshold": 0.25,
+        "cost_per_applicant": 0.57,
+        "approval_rate": 0.57
+      },
+      {
+        "threshold": 0.3,
+        "cost_per_applicant": 0.6933,
+        "approval_rate": 0.6267
+      },
+      {
+        "threshold": 0.35,
+        "cost_per_applicant": 0.7533,
+        "approval_rate": 0.6667
+      },
+      {
+        "threshold": 0.4,
+        "cost_per_applicant": 0.8167,
+        "approval_rate": 0.7033
+      },
+      {
+        "threshold": 0.45,
+        "cost_per_applicant": 0.8533,
+        "approval_rate": 0.7267
+      },
+      {
+        "threshold": 0.5,
+        "cost_per_applicant": 0.92,
+        "approval_rate": 0.76
+      },
+      {
+        "threshold": 0.55,
+        "cost_per_applicant": 0.9767,
+        "approval_rate": 0.8033
+      },
+      {
+        "threshold": 0.6,
+        "cost_per_applicant": 1.0433,
+        "approval_rate": 0.8367
+      },
+      {
+        "threshold": 0.65,
+        "cost_per_applicant": 1.0633,
+        "approval_rate": 0.8567
+      },
+      {
+        "threshold": 0.7,
+        "cost_per_applicant": 1.1533,
+        "approval_rate": 0.8867
+      },
+      {
+        "threshold": 0.75,
+        "cost_per_applicant": 1.2267,
+        "approval_rate": 0.9133
+      },
+      {
+        "threshold": 0.8,
+        "cost_per_applicant": 1.3133,
+        "approval_rate": 0.9467
+      }
+    ]
+  },
+  "drift": {
+    "score_psi_train_vs_test": 0.0284,
+    "score_psi_level": "stable",
+    "mean_prob_train": 0.3,
+    "mean_prob_test": 0.2964,
+    "feature_psi": {
+      "age": 0.0641,
+      "credit_amount": 0.038,
+      "purpose": 0.0364,
+      "employment": 0.0331,
+      "savings_status": 0.0315,
+      "credit_history": 0.0183,
+      "job": 0.0162,
+      "other_payment_plans": 0.0161,
+      "duration": 0.0123,
+      "installment_commitment": 0.0118,
+      "property_magnitude": 0.003,
+      "housing": 0.001,
+      "checking_status": 0.0
+    },
+    "feature_psi_levels": {
+      "checking_status": "stable",
+      "credit_history": "stable",
+      "savings_status": "stable",
+      "duration": "stable",
+      "property_magnitude": "stable",
+      "employment": "stable",
+      "purpose": "stable",
+      "other_payment_plans": "stable",
+      "housing": "stable",
+      "age": "stable",
+      "credit_amount": "stable",
+      "installment_commitment": "stable",
+      "job": "stable"
+    },
+    "thresholds": {
+      "stable": "<0.1",
+      "watch": "0.1-0.25",
+      "drift_alert": ">0.25"
+    },
+    "simulated_scenarios": {
+      "A_downturn_simulated": {
+        "description": "25% of applicants shifted to overdrawn checking, duration x1.3",
+        "score_psi_vs_train": 0.1236,
+        "mean_prob_default": 0.3569,
+        "checking_status_psi": 0.1975
+      },
+      "B_channel_mix_simulated": {
+        "description": "age -8 years, credit_amount x1.6",
+        "score_psi_vs_train": 0.0676,
+        "mean_prob_default": 0.3257
+      }
+    },
+    "action_policy": "PSI<0.1 no action; 0.1-0.25 investigate feature/channel mix; >0.25 freeze auto-approval, review/recalibrate or retrain"
+  }
+}

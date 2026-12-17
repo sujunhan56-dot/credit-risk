@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+resume/
+*.pkl
+面试讲法-私下看.md

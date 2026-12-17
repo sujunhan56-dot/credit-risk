@@ -1,0 +1,773 @@
+{
+  "source": "UCI German Credit via OpenML credit-g (cached CSV)",
+  "features": [
+    "checking_status",
+    "credit_history",
+    "savings_status",
+    "duration",
+    "property_magnitude",
+    "employment",
+    "purpose",
+    "other_payment_plans",
+    "housing",
+    "age",
+    "credit_amount",
+    "installment_commitment",
+    "job"
+  ],
+  "all_feature_iv": [
+    {
+      "feature": "checking_status",
+      "kind": "categorical",
+      "iv": 0.6299955850116544,
+      "n_bins": 4
+    },
+    {
+      "feature": "credit_history",
+      "kind": "categorical",
+      "iv": 0.2520019833753967,
+      "n_bins": 5
+    },
+    {
+      "feature": "savings_status",
+      "kind": "categorical",
+      "iv": 0.22131056750588313,
+      "n_bins": 5
+    },
+    {
+      "feature": "duration",
+      "kind": "numeric",
+      "iv": 0.20027507400009087,
+      "n_bins": 5
+    },
+    {
+      "feature": "property_magnitude",
+      "kind": "categorical",
+      "iv": 0.1386107580417404,
+      "n_bins": 4
+    },
+    {
+      "feature": "employment",
+      "kind": "categorical",
+      "iv": 0.1385327302935344,
+      "n_bins": 5
+    },
+    {
+      "feature": "purpose",
+      "kind": "categorical",
+      "iv": 0.12595154082713672,
+      "n_bins": 7
+    },
+    {
+      "feature": "other_payment_plans",
+      "kind": "categorical",
+      "iv": 0.11757906559613955,
+      "n_bins": 3
+    },
+    {
+      "feature": "housing",
+      "kind": "categorical",
+      "iv": 0.10270559863401597,
+      "n_bins": 3
+    },
+    {
+      "feature": "age",
+      "kind": "numeric",
+      "iv": 0.06594626078984589,
+      "n_bins": 5
+    },
+    {
+      "feature": "credit_amount",
+      "kind": "numeric",
+      "iv": 0.06580494240289766,
+      "n_bins": 5
+    },
+    {
+      "feature": "foreign_worker",
+      "kind": "categorical",
+      "iv": 0.06570500860633996,
+      "n_bins": 2
+    },
+    {
+      "feature": "personal_status",
+      "kind": "categorical",
+      "iv": 0.039472325703312265,
+      "n_bins": 4
+    },
+    {
+      "feature": "installment_commitment",
+      "kind": "categorical",
+      "iv": 0.032591259641884945,
+      "n_bins": 4
+    },
+    {
+      "feature": "job",
+      "kind": "categorical",
+      "iv": 0.02382706328039937,
+      "n_bins": 4
+    },
+    {
+      "feature": "existing_credits",
+      "kind": "categorical",
+      "iv": 0.0037567696367418264,
+      "n_bins": 3
+    },
+    {
+      "feature": "own_telephone",
+      "kind": "categorical",
+      "iv": 0.002855489187388961,
+      "n_bins": 2
+    },
+    {
+      "feature": "residence_since",
+      "kind": "categorical",
+      "iv": 0.0020193395874572593,
+      "n_bins": 4
+    },
+    {
+      "feature": "other_parties",
+      "kind": "categorical",
+      "iv": 0.0005006195137117305,
+      "n_bins": 2
+    },
+    {
+      "feature": "num_dependents",
+      "kind": "categorical",
+      "iv": 0.0002380728093942624,
+      "n_bins": 2
+    }
+  ],
+  "woe": {
+    "checking_status": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "0<=X<200": {
+          "woe": -0.4121167442115152,
+          "count": 188,
+          "bad": 74,
+          "bad_rate": 0.39361702127659576
+        },
+        "<0": {
+          "woe": -0.7589433588395448,
+          "count": 192,
+          "bad": 92,
+          "bad_rate": 0.4791666666666667
+        },
+        ">=200": {
+          "woe": 0.11361900320714073,
+          "count": 44,
+          "bad": 12,
+          "bad_rate": 0.2727272727272727
+        },
+        "no checking": {
+          "woe": 1.1760827777589393,
+          "count": 276,
+          "bad": 32,
+          "bad_rate": 0.11594202898550725
+        }
+      },
+      "iv": 0.6299955850116544
+    },
+    "credit_history": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "__other__": {
+          "woe": -1.1181842088459517,
+          "count": 28,
+          "bad": 16,
+          "bad_rate": 0.5714285714285714
+        },
+        "all paid": {
+          "woe": -1.0464045264518207,
+          "count": 38,
+          "bad": 21,
+          "bad_rate": 0.5526315789473685
+        },
+        "critical/other existing credit": {
+          "woe": 0.6949881939843872,
+          "count": 205,
+          "bad": 36,
+          "bad_rate": 0.17560975609756097
+        },
+        "delayed previously": {
+          "woe": -0.13635545550114178,
+          "count": 67,
+          "bad": 22,
+          "bad_rate": 0.3283582089552239
+        },
+        "existing paid": {
+          "woe": -0.07841242020077546,
+          "count": 362,
+          "bad": 115,
+          "bad_rate": 0.31767955801104975
+        }
+      },
+      "iv": 0.2520019833753967
+    },
+    "savings_status": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "100<=X<500": {
+          "woe": -0.10131418448745981,
+          "count": 81,
+          "bad": 26,
+          "bad_rate": 0.32098765432098764
+        },
+        "500<=X<1000": {
+          "woe": 0.6855038312473773,
+          "count": 41,
+          "bad": 7,
+          "bad_rate": 0.17073170731707318
+        },
+        "<100": {
+          "woe": -0.2964117879765699,
+          "count": 417,
+          "bad": 153,
+          "bad_rate": 0.3669064748201439
+        },
+        ">=1000": {
+          "woe": 0.9359395248495946,
+          "count": 37,
+          "bad": 5,
+          "bad_rate": 0.13513513513513514
+        },
+        "no known savings": {
+          "woe": 0.847744015098748,
+          "count": 124,
+          "bad": 19,
+          "bad_rate": 0.1532258064516129
+        }
+      },
+      "iv": 0.22131056750588313
+    },
+    "duration": {
+      "kind": "numeric",
+      "edges": [
+        12.0,
+        15.0,
+        24.0,
+        30.0
+      ],
+      "bins": {
+        "bin0": {
+          "woe": 0.8940485831404342,
+          "count": 129,
+          "bad": 19,
+          "bad_rate": 0.14728682170542637
+        },
+        "bin1": {
+          "woe": 0.20007255877008834,
+          "count": 135,
+          "bad": 35,
+          "bad_rate": 0.25925925925925924
+        },
+        "bin2": {
+          "woe": -0.07984714067643543,
+          "count": 145,
+          "bad": 46,
+          "bad_rate": 0.31724137931034485
+        },
+        "bin3": {
+          "woe": -0.12087853735429802,
+          "count": 141,
+          "bad": 46,
+          "bad_rate": 0.3262411347517731
+        },
+        "bin4": {
+          "woe": -0.5470732821115653,
+          "count": 150,
+          "bad": 64,
+          "bad_rate": 0.4266666666666667
+        }
+      },
+      "iv": 0.20027507400009087
+    },
+    "property_magnitude": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "car": {
+          "woe": -0.03329594895018702,
+          "count": 231,
+          "bad": 71,
+          "bad_rate": 0.30735930735930733
+        },
+        "life insurance": {
+          "woe": 0.05045808250785101,
+          "count": 159,
+          "bad": 46,
+          "bad_rate": 0.2893081761006289
+        },
+        "no known property": {
+          "woe": -0.6808308844531904,
+          "count": 111,
+          "bad": 51,
+          "bad_rate": 0.4594594594594595
+        },
+        "real estate": {
+          "woe": 0.46802894051502086,
+          "count": 199,
+          "bad": 42,
+          "bad_rate": 0.21105527638190955
+        }
+      },
+      "iv": 0.1386107580417404
+    },
+    "employment": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "1<=X<4": {
+          "woe": 0.07715569430745636,
+          "count": 246,
+          "bad": 70,
+          "bad_rate": 0.2845528455284553
+        },
+        "4<=X<7": {
+          "woe": 0.507796957308095,
+          "count": 113,
+          "bad": 23,
+          "bad_rate": 0.20353982300884957
+        },
+        "<1": {
+          "woe": -0.5745318965770707,
+          "count": 120,
+          "bad": 52,
+          "bad_rate": 0.43333333333333335
+        },
+        ">=7": {
+          "woe": 0.19420834443390467,
+          "count": 184,
+          "bad": 48,
+          "bad_rate": 0.2608695652173913
+        },
+        "unemployed": {
+          "woe": -0.6823284670327779,
+          "count": 37,
+          "bad": 17,
+          "bad_rate": 0.4594594594594595
+        }
+      },
+      "iv": 0.1385327302935344
+    },
+    "purpose": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "__other__": {
+          "woe": -0.1249362183487321,
+          "count": 37,
+          "bad": 12,
+          "bad_rate": 0.32432432432432434
+        },
+        "business": {
+          "woe": -0.21884681779863366,
+          "count": 69,
+          "bad": 24,
+          "bad_rate": 0.34782608695652173
+        },
+        "education": {
+          "woe": -0.8934558773596677,
+          "count": 35,
+          "bad": 18,
+          "bad_rate": 0.5142857142857142
+        },
+        "furniture/equipment": {
+          "woe": -0.11506307749879516,
+          "count": 126,
+          "bad": 41,
+          "bad_rate": 0.3253968253968254
+        },
+        "new car": {
+          "woe": -0.17510994352121056,
+          "count": 171,
+          "bad": 58,
+          "bad_rate": 0.3391812865497076
+        },
+        "radio/tv": {
+          "woe": 0.3858894054172587,
+          "count": 186,
+          "bad": 42,
+          "bad_rate": 0.22580645161290322
+        },
+        "used car": {
+          "woe": 0.5403111246824143,
+          "count": 76,
+          "bad": 15,
+          "bad_rate": 0.19736842105263158
+        }
+      },
+      "iv": 0.12595154082713672
+    },
+    "other_payment_plans": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "bank": {
+          "woe": -0.7431534825439061,
+          "count": 99,
+          "bad": 47,
+          "bad_rate": 0.47474747474747475
+        },
+        "none": {
+          "woe": 0.1765396406437199,
+          "count": 563,
+          "bad": 149,
+          "bad_rate": 0.26465364120781526
+        },
+        "stores": {
+          "woe": -0.31871247297673605,
+          "count": 38,
+          "bad": 14,
+          "bad_rate": 0.3684210526315789
+        }
+      },
+      "iv": 0.11757906559613955
+    },
+    "housing": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "for free": {
+          "woe": -0.4977352977602813,
+          "count": 75,
+          "bad": 31,
+          "bad_rate": 0.41333333333333333
+        },
+        "own": {
+          "woe": 0.21600018233239093,
+          "count": 502,
+          "bad": 129,
+          "bad_rate": 0.25697211155378485
+        },
+        "rent": {
+          "woe": -0.4679248711634119,
+          "count": 123,
+          "bad": 50,
+          "bad_rate": 0.4065040650406504
+        }
+      },
+      "iv": 0.10270559863401597
+    },
+    "age": {
+      "kind": "numeric",
+      "edges": [
+        26.0,
+        30.600000000000023,
+        36.0,
+        44.0
+      ],
+      "bins": {
+        "bin0": {
+          "woe": -0.4517266831434724,
+          "count": 124,
+          "bad": 50,
+          "bad_rate": 0.4032258064516129
+        },
+        "bin1": {
+          "woe": -0.035366097210595436,
+          "count": 156,
+          "bad": 48,
+          "bad_rate": 0.3076923076923077
+        },
+        "bin2": {
+          "woe": 0.037997931643636115,
+          "count": 137,
+          "bad": 40,
+          "bad_rate": 0.291970802919708
+        },
+        "bin3": {
+          "woe": 0.37158364271742494,
+          "count": 132,
+          "bad": 30,
+          "bad_rate": 0.22727272727272727
+        },
+        "bin4": {
+          "woe": 0.10586800107851221,
+          "count": 151,
+          "bad": 42,
+          "bad_rate": 0.2781456953642384
+        }
+      },
+      "iv": 0.06594626078984589
+    },
+    "credit_amount": {
+      "kind": "numeric",
+      "edges": [
+        1248.2,
+        1919.0,
+        2788.8000000000006,
+        4738.0
+      ],
+      "bins": {
+        "bin0": {
+          "woe": -0.06649865307492633,
+          "count": 140,
+          "bad": 44,
+          "bad_rate": 0.3142857142857143
+        },
+        "bin1": {
+          "woe": 0.3556982859843535,
+          "count": 139,
+          "bad": 32,
+          "bad_rate": 0.2302158273381295
+        },
+        "bin2": {
+          "woe": 0.01010109598650392,
+          "count": 141,
+          "bad": 42,
+          "bad_rate": 0.2978723404255319
+        },
+        "bin3": {
+          "woe": 0.17467820748138657,
+          "count": 140,
+          "bad": 37,
+          "bad_rate": 0.2642857142857143
+        },
+        "bin4": {
+          "woe": -0.40841911705734624,
+          "count": 140,
+          "bad": 55,
+          "bad_rate": 0.39285714285714285
+        }
+      },
+      "iv": 0.06580494240289766
+    },
+    "installment_commitment": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "1": {
+          "woe": 0.28356709688400195,
+          "count": 99,
+          "bad": 24,
+          "bad_rate": 0.24242424242424243
+        },
+        "2": {
+          "woe": 0.20965233598982813,
+          "count": 167,
+          "bad": 43,
+          "bad_rate": 0.25748502994011974
+        },
+        "3": {
+          "woe": -0.10191396157625121,
+          "count": 112,
+          "bad": 36,
+          "bad_rate": 0.32142857142857145
+        },
+        "4": {
+          "woe": -0.14642237984421064,
+          "count": 322,
+          "bad": 107,
+          "bad_rate": 0.33229813664596275
+        }
+      },
+      "iv": 0.032591259641884945
+    },
+    "job": {
+      "kind": "categorical",
+      "edges": [],
+      "bins": {
+        "__other__": {
+          "woe": -0.8418924418202957,
+          "count": 12,
+          "bad": 6,
+          "bad_rate": 0.5
+        },
+        "high qualif/self emp/mgmt": {
+          "woe": -0.2008016232164036,
+          "count": 99,
+          "bad": 34,
+          "bad_rate": 0.3434343434343434
+        },
+        "skilled": {
+          "woe": 0.04272318157410312,
+          "count": 449,
+          "bad": 131,
+          "bad_rate": 0.29175946547884185
+        },
+        "unskilled resident": {
+          "woe": 0.10186568475447023,
+          "count": 140,
+          "bad": 39,
+          "bad_rate": 0.2785714285714286
+        }
+      },
+      "iv": 0.02382706328039937
+    }
+  },
+  "coef": {
+    "checking_status": -0.7526701469795836,
+    "credit_history": -0.6048571965251224,
+    "savings_status": -0.8510749073650717,
+    "duration": -0.8860495835791607,
+    "property_magnitude": -0.38503346092856655,
+    "employment": -0.7607667187907508,
+    "purpose": -0.8947015272304599,
+    "other_payment_plans": -0.7153657017705332,
+    "housing": -0.4664301249555491,
+    "age": -0.6161140821911738,
+    "credit_amount": -0.5238671537946961,
+    "installment_commitment": -1.218206651095501,
+    "job": 0.267477468175694
+  },
+  "intercept": -0.8474014807174083,
+  "scaling": {
+    "base_score": 600.0,
+    "base_odds": 50.0,
+    "pdo": 20.0,
+    "factor": 28.85390081777927,
+    "offset": 487.1228762045055,
+    "base_points": 511.5737144819649
+  },
+  "scorecard_points": {
+    "checking_status": {
+      "0<=X<200": -8.95,
+      "<0": -16.48,
+      ">=200": 2.47,
+      "no checking": 25.54
+    },
+    "credit_history": {
+      "__other__": -19.52,
+      "all paid": -18.26,
+      "critical/other existing credit": 12.13,
+      "delayed previously": -2.38,
+      "existing paid": -1.37
+    },
+    "savings_status": {
+      "100<=X<500": -2.49,
+      "500<=X<1000": 16.83,
+      "<100": -7.28,
+      ">=1000": 22.98,
+      "no known savings": 20.82
+    },
+    "duration": {
+      "bin0": 22.86,
+      "bin1": 5.12,
+      "bin2": -2.04,
+      "bin3": -3.09,
+      "bin4": -13.99
+    },
+    "property_magnitude": {
+      "car": -0.37,
+      "life insurance": 0.56,
+      "no known property": -7.56,
+      "real estate": 5.2
+    },
+    "employment": {
+      "1<=X<4": 1.69,
+      "4<=X<7": 11.15,
+      "<1": -12.61,
+      ">=7": 4.26,
+      "unemployed": -14.98
+    },
+    "purpose": {
+      "__other__": -3.23,
+      "business": -5.65,
+      "education": -23.07,
+      "furniture/equipment": -2.97,
+      "new car": -4.52,
+      "radio/tv": 9.96,
+      "used car": 13.95
+    },
+    "other_payment_plans": {
+      "bank": -15.34,
+      "none": 3.64,
+      "stores": -6.58
+    },
+    "housing": {
+      "for free": -6.7,
+      "own": 2.91,
+      "rent": -6.3
+    },
+    "age": {
+      "bin0": -8.03,
+      "bin1": -0.63,
+      "bin2": 0.68,
+      "bin3": 6.61,
+      "bin4": 1.88
+    },
+    "credit_amount": {
+      "bin0": -1.01,
+      "bin1": 5.38,
+      "bin2": 0.15,
+      "bin3": 2.64,
+      "bin4": -6.17
+    },
+    "installment_commitment": {
+      "1": 9.97,
+      "2": 7.37,
+      "3": -3.58,
+      "4": -5.15
+    },
+    "job": {
+      "__other__": 6.5,
+      "high qualif/self emp/mgmt": 1.55,
+      "skilled": -0.33,
+      "unskilled resident": -0.79
+    }
+  },
+  "metrics": {
+    "train": {
+      "auc": 0.8187,
+      "gini": 0.6374,
+      "ks": 0.5129,
+      "accuracy@0.5": 0.7614,
+      "precision@0.5": 0.6352,
+      "recall@0.5": 0.481,
+      "f1@0.5": 0.5474,
+      "confusion@0.5": [
+        [
+          432,
+          58
+        ],
+        [
+          109,
+          101
+        ]
+      ],
+      "bad_rate": 0.3,
+      "n": 700
+    },
+    "test": {
+      "auc": 0.7919,
+      "gini": 0.5838,
+      "ks": 0.473,
+      "accuracy@0.5": 0.78,
+      "precision@0.5": 0.6935,
+      "recall@0.5": 0.4778,
+      "f1@0.5": 0.5658,
+      "confusion@0.5": [
+        [
+          191,
+          19
+        ],
+        [
+          47,
+          43
+        ]
+      ],
+      "bad_rate": 0.3,
+      "n": 300
+    },
+    "psi_train_vs_test_score": 0.0284
+  },
+  "feature_defaults": {
+    "checking_status": "no checking",
+    "credit_history": "existing paid",
+    "savings_status": "<100",
+    "duration": 18.0,
+    "property_magnitude": "car",
+    "employment": "1<=X<4",
+    "purpose": "radio/tv",
+    "other_payment_plans": "none",
+    "housing": "own",
+    "age": 33.0,
+    "credit_amount": 2319.5,
+    "installment_commitment": 3.0,
+    "job": "skilled"
+  }
+}

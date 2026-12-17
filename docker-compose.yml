@@ -1,0 +1,11 @@
+services:
+  credit-risk:
+    build: .
+    ports:
+      - "8001:8001"
+    environment:
+      # optional: enables LLM-polished report; template fallback without it
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
+    restart: unless-stopped
