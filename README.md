@@ -12,6 +12,26 @@
 
 ## 架构
 
+```mermaid
+flowchart TD
+    CSV["data/german_credit.csv<br/>UCI German Credit，1000 条"] --> DATA["app/data.py<br/>加载 / 缓存 / 合成兜底标注"]
+    DATA --> WOE["app/woe.py<br/>WOE 分箱 · IV · KS · PSI · PDO 刻度"]
+    WOE --> MODEL["app/model.py<br/>IV 筛变量 + 逻辑回归评分卡"]
+    MODEL --> MJ["artifacts/model.json<br/>纯 JSON 模型产物"]
+    DATA --> ADV["app/advanced.py<br/>XGBoost / LightGBM 对比 · SHAP<br/>成本阈值 · PSI 漂移"]
+    ADV --> AJ["artifacts/advanced.json<br/>+ drift_report.md"]
+    MJ --> API["app/main.py<br/>FastAPI 服务"]
+    AJ --> API
+    API --> PRED["POST /predict<br/>概率 / 分数 / 逐特征贡献"]
+    API --> REP["app/report.py<br/>POST /report 可解释报告<br/>模板兜底 / 可选 LLM 润色"]
+    TRAIN["train.py<br/>训练入口"] --> MODEL
+    TRAIN --> ADV
+    TESTS["tests/<br/>19 个测试"] -.->|校验| WOE
+    TESTS -.->|校验| API
+```
+
+模块明细：
+
 ```
 data/german_credit.csv
   └─ app/woe.py      手写 WOE 分箱 / IV / KS / PSI / 评分卡刻度（无现成库）
@@ -29,7 +49,8 @@ data/german_credit.csv
   └─ app/main.py     FastAPI：/health /model/info /metrics /predict /report
                      /compare /thresholds /monitoring
 train.py             训练评分卡+challenger 并打印真实指标
-tests/               12 个测试（WOE/KS/PDO/分值求和/API/SHAP可加性/成本/漂移）
+tests/               19 个测试（WOE/KS/PDO/分值求和/API/SHAP可加性/成本/漂移/
+                     PSI性质/阈值单调性/边界输入/API异常）
 Dockerfile / docker-compose.yml  容器部署（python:3.12-slim，非 root，健康检查）
 ```
 
@@ -54,8 +75,10 @@ IV 排名前五：`checking_status` 支票账户状态 0.630、`credit_history` 
 `savings_status` 储蓄 0.221、`duration` 期限 0.200、`property_magnitude` 资产 0.139。
 最终入模 13 个特征；`num_dependents` 等 5 个 IV<0.02 被筛掉。
 
-示例（模板报告实测）：支票账户透支+48期+金额12000+24岁 → 违约概率 48.1%，
-评分 489 分，风险 medium；无支票账户+6期+小额+高储蓄 → 违约概率 2.0%，评分 599 分。
+示例（实测，其余特征取训练集默认值）：支票账户透支+48期+金额12000+24岁 →
+违约概率 59.7%，评分 475.8 分，风险 high，建议拒绝；无支票账户+6期+金额1000+
+高储蓄（≥1000）→ 违约概率 2.0%，评分 598.8 分，风险 low。完整请求/响应见
+下文「运行示例」。
 
 ## Challenger 对比：评分卡 vs XGBoost / LightGBM（同划分、同 13 特征）
 
@@ -68,7 +91,7 @@ challenger 用原始特征（数值原样 + 类别 one-hot，训练集拟合）�
 | XGBoost | 0.9721 | 0.7756 | 0.4762 | 0.1736 | 0.5212 | 0.7811±0.0196 |
 | LightGBM | 0.9558 | 0.7656 | 0.4619 | 0.1760 | 0.5270 | 0.7792±0.0147 |
 
-结论（别吹，如实说）：1000 条小数据上 GBDT 训练 AUC 0.96+ 明显过拟合，
+结论：1000 条小数据上 GBDT 训练 AUC 0.96+ 明显过拟合，
 测试和 CV 都没有赢过评分卡——这正是小样本+强特征工程场景下
 「简单模型+WOE」不输黑盒的实证，也是银行敢用评分卡的底气。
 数据量上到十万级（Give Me Some Credit）结论大概率反转。
@@ -110,21 +133,118 @@ watch 区、平均违约概率 0.30→0.357；B 渠道结构变化（年龄-8、
 → PSI 0.068 仍 stable。处置策略：<0.1 不动，0.1-0.25 查特征/渠道结构，
 >0.25 冻结自动审批、复核校准或重训。
 
-## 运行
+## 快速开始
+
+以下命令在项目根目录执行（Python 3.12）。统一用 `.venv/bin/` 前缀调用
+虚拟环境里的解释器和工具，无需先 `activate`；Windows 下把 `.venv/bin/`
+换成 `.venv\Scripts\`。
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python train.py                 # 评分卡+challenger+SHAP+阈值+漂移
-.venv/bin/python -m pytest tests/ -q      # 12 passed
+# 1) 建虚拟环境并安装依赖
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# 2) 训练：评分卡 + challenger + SHAP + 成本阈值 + PSI 漂移，
+#    产物写入 artifacts/，指标打印到终端
+.venv/bin/python train.py
+
+# 3) 跑全部测试
+.venv/bin/python -m pytest tests/ -q      # 19 passed
+
+# 4) 启动 API 服务（保持运行，另开一个终端执行第 5 步）
 .venv/bin/uvicorn app.main:app --port 8001
-curl localhost:8001/compare               # 模型对比+SHAP
-curl localhost:8001/thresholds            # 成本阈值分析
-curl localhost:8001/monitoring            # PSI 漂移报告
-# Docker（本机无 Docker 环境，构建未实测；文件按标准写法）
-docker compose up --build                 # http://localhost:8001/health
-curl -X POST localhost:8001/report -H 'Content-Type: application/json' \
+
+# 5) 调用 API
+curl http://127.0.0.1:8001/health
+curl -X POST http://127.0.0.1:8001/predict -H 'Content-Type: application/json' \
   -d '{"checking_status":"<0","duration":48,"credit_amount":12000,"age":24}'
-# 可选大模型报告：export LLM_API_KEY=... LLM_BASE_URL=https://api.moonshot.cn/v1 LLM_MODEL=kimi-k3.1-pro
+curl -X POST http://127.0.0.1:8001/report -H 'Content-Type: application/json' \
+  -d '{"checking_status":"<0","duration":48,"credit_amount":12000,"age":24}'
+curl http://127.0.0.1:8001/compare       # 模型对比 + SHAP
+curl http://127.0.0.1:8001/thresholds    # 成本阈值分析
+curl http://127.0.0.1:8001/monitoring    # PSI 漂移报告
+```
+
+可选：大模型润色报告（不配置则自动走模板报告，结论不变）。
+把占位符换成自己的 key，不要把真实 key 写进代码或提交到仓库：
+
+```bash
+export LLM_API_KEY=<your-api-key>
+export LLM_BASE_URL=https://api.moonshot.cn/v1   # OpenAI 兼容接口地址
+export LLM_MODEL=kimi-k3.1-pro
+.venv/bin/uvicorn app.main:app --port 8001
+```
+
+Docker（本机无 Docker 环境，构建未实测；文件按标准写法）：
+
+```bash
+docker compose up --build                 # http://127.0.0.1:8001/health
+```
+
+## 运行示例
+
+以下为 2026-12-17 在本机实际运行的**示例输出摘录**（终端文本，非截图；
+省略处以 `...` 标注，数值与上文指标表一致）。
+
+训练（`train.py`，省略其余特征的 IV 行与 metrics JSON 的展开）：
+
+```text
+$ .venv/bin/python train.py
+source: UCI German Credit via OpenML credit-g (cached CSV)
+selected features (IV>=0.02): ['checking_status', 'credit_history', 'savings_status', 'duration', 'property_magnitude', 'employment', 'purpose', 'other_payment_plans', 'housing', 'age', 'credit_amount', 'installment_commitment', 'job']
+
+IV ranking:
+  checking_status          IV=0.6300 bins=4
+  credit_history           IV=0.2520 bins=5
+  savings_status           IV=0.2213 bins=5
+  duration                 IV=0.2003 bins=5
+  property_magnitude       IV=0.1386 bins=4
+  ...（省略其余 15 个特征与 metrics JSON；测试集 AUC=0.7919、KS=0.4730）
+
+=== challengers (same split/features) ===
+scorecard_lr   test AUC=0.7919 KS=0.473 Brier=0.1622 CV5=0.7815+-0.0232
+xgboost        test AUC=0.7756 KS=0.4762 Brier=0.1736 CV5=0.7811+-0.0196
+lightgbm       test AUC=0.7656 KS=0.4619 Brier=0.176 CV5=0.7792+-0.0147
+SHAP top5: [('checking_status', 0.4829), ('savings_status', 0.4618), ('credit_amount', 0.4356), ('age', 0.3358), ('duration', 0.3165)]
+cost 5:1 threshold(train-chosen)=0.17 test cost/applicant=0.5567 vs @0.5 0.8467
+score PSI: 0.0284 stable
+```
+
+API（先按快速开始第 4 步启动服务；`/predict` 响应经
+`python -m json.tool` 格式化，贡献项只摘录第一项）：
+
+```text
+$ curl http://127.0.0.1:8001/health
+{"status":"ok","features":13}
+
+$ curl -X POST http://127.0.0.1:8001/predict -H 'Content-Type: application/json' \
+    -d '{"checking_status":"<0","duration":48,"credit_amount":12000,"age":24}'
+{
+    "prob_default": 0.5972,
+    "score": 475.8,
+    "decision": "reject",
+    "risk_level": "high",
+    "contributions": [
+        {
+            "feature": "checking_status",
+            "value": "<0",
+            "woe": -0.7589,
+            "coef": -0.7527,
+            "points": -16.48
+        },
+        ...（省略其余 12 个特征的贡献项）
+    ]
+}
+```
+
+同一入参调用 `/report`（未配置 LLM key，走模板报告，
+`report_generator` 为 `template`），响应中的 `report` 字段：
+
+```text
+信用评分 475.8 分，预测违约概率 59.7%，风险等级 high，模型建议：拒绝。
+主要风险因素：支票账户状态=<0（扣 16.5 分）；贷款期限(月)=48.0（扣 14.0 分）；年龄=24.0（扣 8.0 分）。
+主要加分因素：贷款用途=radio/tv（加 10.0 分）；其他分期计划=none（加 3.6 分）；住房情况=own（加 2.9 分）。
+说明：评分卡为逻辑回归+WOE分箱，每项分数可追溯到对应分箱的历史坏账率；最终授信仍需人工复核。
 ```
 
 ## 局限 / 下一步

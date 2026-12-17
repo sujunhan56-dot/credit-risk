@@ -18,7 +18,13 @@ TARGET = "bad"  # 1 = default / bad
 
 
 def load_dataset() -> tuple[pd.DataFrame, pd.Series, str]:
-    """Return (X, y, source_label)."""
+    """Return (X, y, source_label).
+
+    Preference order: cached CSV -> OpenML download (then cached)
+    -> synthetic fallback. ``source_label`` always says which one
+    was used, and the synthetic path is labelled SYNTHETIC so it
+    can never be mistaken for the real dataset. ``y`` is 1 = bad.
+    """
     if CACHE.exists():
         df = pd.read_csv(CACHE)
         source = "UCI German Credit via OpenML credit-g (cached CSV)"
@@ -41,6 +47,12 @@ def load_dataset() -> tuple[pd.DataFrame, pd.Series, str]:
 
 
 def _synthetic(n: int = 1000, seed: int = 42) -> pd.DataFrame:
+    """Last-resort synthetic stand-in (download failed, no cache).
+
+    Only 4 features with a hand-set logit, so the pipeline still
+    runs end to end; metrics from this data mean nothing and the
+    caller labels the source SYNTHETIC.
+    """
     rng = np.random.default_rng(seed)
     age = rng.integers(19, 75, n)
     duration = rng.choice([6, 12, 18, 24, 36, 48], n)

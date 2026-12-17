@@ -29,6 +29,13 @@ BASE_SCORE, BASE_ODDS, PDO = 600.0, 50.0, 20.0
 
 
 def _metrics(y: np.ndarray, prob: np.ndarray) -> dict:
+    """Discrimination + 0.5-threshold metrics for one split.
+
+    AUC/Gini/KS are threshold-free; accuracy/precision/recall/F1
+    and the confusion matrix use the default 0.5 cut (cost-based
+    threshold choice lives in app/advanced.py). Values rounded
+    to 4 decimals for the JSON artifact / README table.
+    """
     pred = (prob >= 0.5).astype(int)
     auc = float(roc_auc_score(y, prob))
     return {
@@ -46,6 +53,14 @@ def _metrics(y: np.ndarray, prob: np.ndarray) -> dict:
 
 
 def train(seed: int = 42) -> dict:
+    """Train the scorecard and write artifacts/model.json.
+
+    Stratified 700/300 split; WOE bins and IV fitted on train only;
+    features kept when IV >= IV_THRESHOLD and not in EXCLUDED
+    (sensitive attributes); logistic regression on WOE features;
+    per-bin points derived so base_points + sum(points) equals
+    the PDO-scaled total score. Returns the artifact dict.
+    """
     X, y, source = load_dataset()
     X_tr, X_te, y_tr, y_te = train_test_split(
         X, y, test_size=0.3, random_state=seed, stratify=y)
@@ -108,16 +123,29 @@ class Scorecard:
     """Inference from artifacts/model.json with per-feature explanation."""
 
     def __init__(self, artifact: dict):
+        """Wrap a parsed model.json artifact; rebuilds the WOE
+        encoder from its stored bin tables."""
         self.a = artifact
         self.enc = WOEEncoder.from_dict(artifact["woe"])
 
     @classmethod
     def load(cls) -> "Scorecard":
+        """Load artifacts/model.json, training first if it is
+        missing (so a fresh checkout can serve immediately)."""
         if not ARTIFACT.exists():
             train()
         return cls(json.loads(ARTIFACT.read_text()))
 
     def predict_one(self, record: dict) -> dict:
+        """Score one applicant dict -> probability / score / decision
+        plus per-feature contributions (riskiest first).
+
+        Missing features fall back to train-set defaults (median /
+        mode stored in the artifact); unseen categories get neutral
+        WOE. ``decision`` uses the 0.5 cut, ``risk_level`` splits at
+        0.3 / 0.5. Points are exact: base_points + sum(points)
+        reproduces ``score`` up to rounding.
+        """
         feats = self.a["features"]
         row = {f: record.get(f, self.a["feature_defaults"][f]) for f in feats}
         X = pd.DataFrame([row])

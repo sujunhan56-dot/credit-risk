@@ -1,3 +1,6 @@
+"""Advanced-analysis tests: challengers on the shared split, SHAP
+additivity, cost-threshold logic/monotonicity, drift report shape,
+and the /compare, /thresholds, /monitoring endpoints."""
 import pytest
 from fastapi.testclient import TestClient
 

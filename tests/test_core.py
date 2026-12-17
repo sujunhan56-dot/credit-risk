@@ -1,3 +1,6 @@
+"""Core tests: WOE/IV direction, unseen categories, KS, PDO score
+scaling, scorecard points summing to the total score, risky-vs-safe
+ordering, and the main API endpoints."""
 import numpy as np
 import pandas as pd
 import pytest

@@ -4,6 +4,9 @@ import json
 from app.model import train
 
 def train_advanced():
+    """Run the challenger/SHAP/threshold/drift analysis
+    (app.advanced.run) and print a one-line summary per model
+    plus the 5:1 cost threshold and score PSI."""
     from app.advanced import run
     r = run()
     print("\n=== challengers (same split/features) ===")

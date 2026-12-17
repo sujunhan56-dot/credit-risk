@@ -1,6 +1,6 @@
 """Challenger models, SHAP explanation, cost-sensitive thresholds, drift.
 
-Design choices (interview-defensible):
+Design choices:
 - Same stratified split (seed=42, 700/300) and same 13 IV-selected,
   compliance-filtered features as the scorecard -> apples-to-apples.
 - Challengers (XGBoost / LightGBM) get raw features: numeric as-is,
@@ -44,6 +44,10 @@ SEED = 42
 
 # ---------------------------------------------------------------- helpers
 def _split():
+    """Reproduce the scorecard's exact split and feature selection
+    (seed=42, stratified 700/300, IV>=0.02 minus sensitive attrs)
+    so challenger numbers are directly comparable to it.
+    """
     X, y, source = load_dataset()
     X_tr, X_te, y_tr, y_te = train_test_split(
         X, y, test_size=0.3, random_state=SEED, stratify=y)
@@ -55,6 +59,8 @@ def _split():
 
 
 def _full_metrics(y, prob) -> dict:
+    """Scorecard metric set plus Brier score and log-loss, which
+    also punish badly calibrated probabilities (AUC/KS do not)."""
     m = _metrics(np.asarray(y), np.asarray(prob))
     m["brier"] = round(float(brier_score_loss(y, prob)), 4)
     m["logloss"] = round(float(log_loss(y, np.clip(prob, 1e-6, 1 - 1e-6))), 4)
@@ -62,6 +68,14 @@ def _full_metrics(y, prob) -> dict:
 
 
 def _gbdt_pipeline(X_tr: pd.DataFrame, selected: list[str], kind: str) -> Pipeline:
+    """Preprocessing + GBDT pipeline for a challenger model.
+
+    Numeric: median imputation. Categorical: mode imputation +
+    one-hot (unknown categories ignored). Imputers/encoder are
+    inside the pipeline, so they refit per CV fold. ``kind`` is
+    'xgboost' or 'lightgbm'; hyperparameters are deliberately
+    small (300 trees, depth 3, lr 0.05) for n=700 train rows.
+    """
     num = [c for c in selected if pd.api.types.is_numeric_dtype(X_tr[c])]
     cat = [c for c in selected if c not in num]
     pre = ColumnTransformer([
@@ -85,6 +99,9 @@ def _gbdt_pipeline(X_tr: pd.DataFrame, selected: list[str], kind: str) -> Pipeli
 
 
 def _feature_names(pipe: Pipeline, selected, X_tr) -> list[str]:
+    """Encoded column names after preprocessing (numeric columns
+    first, then one-hot columns), aligned with SHAP value columns
+    so one-hot SHAP can be summed back per original feature."""
     num = [c for c in selected if pd.api.types.is_numeric_dtype(X_tr[c])]
     cat = [c for c in selected if c not in num]
     oh = pipe.named_steps["pre"].named_transformers_["cat"].named_steps["oh"]
@@ -118,6 +135,13 @@ def _cv_auc(X, y, selected, enc_full) -> dict:
 
 # ------------------------------------------------------------- thresholds
 def _cost_at(y, prob, thr, fn_cost, fp_cost=1.0) -> dict:
+    """Confusion/cost accounting at one reject threshold.
+
+    ``prob >= thr`` means reject-as-bad. FN (approved bad client)
+    costs ``fn_cost``, FP (rejected good client) costs ``fp_cost``.
+    Also reports approval rate, bad rate among approved and
+    bad-client recall - the three numbers a threshold trades off.
+    """
     pred = (prob >= thr).astype(int)  # 1 = reject as bad
     tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
     total = fn * fn_cost + fp * fp_cost
@@ -135,6 +159,14 @@ def _cost_at(y, prob, thr, fn_cost, fp_cost=1.0) -> dict:
 
 
 def threshold_analysis(y_tr, p_tr, y_te, p_te) -> dict:
+    """Cost-sensitive threshold choice for FN:FP in {1,3,5,10}:1.
+
+    For each ratio the threshold minimising total cost is picked
+    on the TRAIN predictions over a 0.05-0.90 grid; the test set
+    is only used to report what that threshold would have cost
+    (picking it on test would leak). Youden-J / max-F1 / 0.5
+    reference points and a descriptive test cost curve included.
+    """
     grid = np.round(np.arange(0.05, 0.91, 0.01), 2)
     result = {"cost_matrix_note": "German Credit official FN:FP = 5:1",
               "by_cost_ratio": {}, "reference_points": {}}
@@ -169,6 +201,9 @@ def threshold_analysis(y_tr, p_tr, y_te, p_te) -> dict:
 
 # ------------------------------------------------------------------ drift
 def _feature_psi(tr: pd.Series, te: pd.Series) -> float:
+    """Per-feature PSI (CSI): decile-binned PSI for numeric
+    features, category-share PSI for categorical ones. Both use
+    a 1e-4 floor so empty bins/categories stay finite."""
     if pd.api.types.is_numeric_dtype(tr) and tr.nunique() > 5:
         return float(psi(tr.astype(float).values, te.astype(float).values))
     cats = sorted(set(tr.astype(str)) | set(te.astype(str)))
@@ -178,10 +213,17 @@ def _feature_psi(tr: pd.Series, te: pd.Series) -> float:
 
 
 def _psi_level(v: float) -> str:
+    """Map a PSI value to stable (<0.1) / watch (0.1-0.25) /
+    drift_alert (>=0.25); boundaries fall in the stricter bucket."""
     return "stable" if v < 0.1 else "watch" if v < 0.25 else "drift_alert"
 
 
 def drift_analysis(X_tr, X_te, selected, p_tr, p_te, score_fn) -> dict:
+    """Score PSI + per-feature PSI (train vs test) and two labelled
+    simulated drift scenarios (downturn / channel-mix change)
+    scored through ``score_fn``, since this static dataset has no
+    real time axis to monitor. Includes the action policy per
+    PSI level."""
     feat = {f: round(_feature_psi(X_tr[f], X_te[f]), 4) for f in selected}
     # simulated scenarios on the test set (monitoring demo, labelled as such)
     rng = np.random.default_rng(SEED)
@@ -229,6 +271,15 @@ def drift_analysis(X_tr, X_te, selected, p_tr, p_te, score_fn) -> dict:
 
 # ------------------------------------------------------------------- main
 def run() -> dict:
+    """Run the full advanced analysis and persist its artifacts.
+
+    Trains scorecard + XGBoost + LightGBM on the shared split,
+    computes 5-fold CV AUC, SHAP explanations for XGBoost (with an
+    additivity check), cost-threshold analysis for scorecard and
+    XGBoost, and the PSI drift report. Writes
+    artifacts/advanced.json + artifacts/drift_report.md and
+    returns the result dict (also served by the API).
+    """
     X, y, source, X_tr, X_te, y_tr, y_te, enc, selected = _split()
 
     # scorecard (identical recipe to app/model.py)
@@ -307,6 +358,8 @@ def run() -> dict:
     }
 
     def score_fn(X_new):
+        """Scorecard default probabilities for arbitrary rows
+        (used to score the simulated drift scenarios)."""
         return lr.predict_proba(enc.transform(X_new, selected))[:, 1]
 
     result = {
@@ -328,6 +381,8 @@ def run() -> dict:
 
 
 def _write_drift_md(r: dict) -> None:
+    """Render the drift section of a run() result as
+    artifacts/drift_report.md (human-readable PSI tables)."""
     d = r["drift"]
     lines = [
         "# 模型漂移监控报告（PSI）", "",

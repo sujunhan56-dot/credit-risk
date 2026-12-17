@@ -12,6 +12,8 @@ import os
 
 import httpx
 
+# Chinese display names for report text; unknown features fall back
+# to their raw column name.
 FEATURE_CN = {
     "checking_status": "支票账户状态", "duration": "贷款期限(月)",
     "credit_history": "信用历史", "purpose": "贷款用途",
@@ -27,6 +29,13 @@ FEATURE_CN = {
 
 
 def template_report(pred: dict) -> str:
+    """Build the Chinese risk report purely from a prediction dict.
+
+    Lists the top-3 point deductions and top-3 point gains from
+    ``pred['contributions']`` (already sorted riskiest-first), so
+    every number in the text comes from the scorecard itself.
+    Also used as the factual input handed to the LLM path.
+    """
     risky = [c for c in pred["contributions"] if c["points"] < 0][:3]
     safe = [c for c in reversed(pred["contributions"]) if c["points"] > 0][:3]
     lines = [

@@ -22,6 +22,15 @@ import pandas as pd
 
 @dataclass
 class FeatureBins:
+    """Fitted binning for one feature.
+
+    ``edges`` holds the inner quantile cut points for numeric
+    features (empty for categorical ones); ``bins`` maps each bin
+    label to its WOE value plus train count / bad count / bad rate,
+    which is what makes every score traceable to a historical
+    bad rate. ``iv`` is the feature's total Information Value.
+    """
+
     name: str
     kind: str  # "numeric" | "categorical"
     edges: list[float] = field(default_factory=list)  # numeric bin edges (inner)
@@ -42,23 +51,49 @@ def _woe_iv(counts_good: np.ndarray, counts_bad: np.ndarray) -> tuple[np.ndarray
 
 
 class WOEEncoder:
+    """Fit WOE bins per feature on train data, transform to WOE.
+
+    Numeric features with more than ``max_bins`` distinct values get
+    quantile bins; everything else is treated as categorical (one
+    bin per category, categories below ``min_bin_frac`` of the
+    train rows merged into ``__other__``). Unseen categories at
+    transform time map to ``__other__`` if present, else WOE 0
+    (neutral: no evidence either way).
+    """
+
     def __init__(self, max_bins: int = 5, min_bin_frac: float = 0.05):
+        """``max_bins`` caps numeric quantile bins; categorical bins
+        below ``min_bin_frac`` of train rows merge into ``__other__``."""
         self.max_bins = max_bins
         self.min_bin_frac = min_bin_frac
         self.features: dict[str, FeatureBins] = {}
 
     # ---- bin assignment -------------------------------------------------
     def _numeric_labels(self, s: pd.Series, edges: list[float]) -> pd.Series:
+        """Assign each value to ``bin{i}`` by the fitted edges.
+
+        ``searchsorted(..., side='right')`` puts a value exactly on
+        an edge into the higher bin, and values outside the train
+        range clamp into the first/last bin (no out-of-range error).
+        """
         idx = np.searchsorted(edges, s.astype(float).values, side="right")
         return pd.Series([f"bin{i}" for i in idx], index=s.index)
 
     def _labels(self, fb: FeatureBins, s: pd.Series) -> pd.Series:
+        """Bin labels for a column: quantile bins if numeric, else
+        the category strings themselves."""
         if fb.kind == "numeric":
             return self._numeric_labels(s, fb.edges)
         return s.astype(str)
 
     # ---- fit ------------------------------------------------------------
     def fit(self, X: pd.DataFrame, y: pd.Series) -> "WOEEncoder":
+        """Fit bins/WOE/IV for every column of ``X``.
+
+        Must be called on the training split only: bin edges and
+        WOE values are statistics of the target, so fitting them
+        on test data would leak the answer into the features.
+        """
         y = np.asarray(y).astype(int)
         for col in X.columns:
             s = X[col]
@@ -95,6 +130,12 @@ class WOEEncoder:
 
     # ---- transform ------------------------------------------------------
     def transform(self, X: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+        """Replace each requested column by its bin's WOE value.
+
+        Returns a float DataFrame with the same index as ``X``;
+        unseen categories get the ``__other__`` WOE if that bin
+        exists, otherwise neutral 0.0.
+        """
         out = {}
         for col in columns:
             fb = self.features[col]
@@ -106,6 +147,8 @@ class WOEEncoder:
         return pd.DataFrame(out, index=X.index)
 
     def iv_table(self) -> pd.DataFrame:
+        """Per-feature IV ranking (descending), for variable
+        screening: feature / kind / iv / n_bins."""
         rows = [
             {"feature": fb.name, "kind": fb.kind, "iv": fb.iv, "n_bins": len(fb.bins)}
             for fb in self.features.values()
@@ -114,6 +157,8 @@ class WOEEncoder:
 
     # ---- (de)serialisation: plain JSON, no pickle -----------------------
     def to_dict(self) -> dict:
+        """Serialise the fitted bins to plain JSON-able dicts
+        (the model artifact stores this instead of a pickle)."""
         return {
             name: {"kind": fb.kind, "edges": fb.edges, "bins": fb.bins, "iv": fb.iv}
             for name, fb in self.features.items()
@@ -121,6 +166,7 @@ class WOEEncoder:
 
     @classmethod
     def from_dict(cls, d: dict) -> "WOEEncoder":
+        """Rebuild an encoder from ``to_dict`` output (inference)."""
         enc = cls()
         for name, v in d.items():
             enc.features[name] = FeatureBins(
@@ -140,7 +186,13 @@ def ks_statistic(y_true: np.ndarray, y_score: np.ndarray) -> float:
 
 
 def psi(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:
-    """Population Stability Index between two score distributions."""
+    """Population Stability Index between two distributions.
+
+    Bins are deciles of ``expected`` (the reference, usually train);
+    PSI = sum((a - e) * ln(a / e)) over bins, with a 1e-4 floor so
+    empty bins stay finite. Rule of thumb: <0.1 stable,
+    0.1-0.25 watch, >0.25 drift alert. PSI(expected, expected) = 0.
+    """
     edges = np.quantile(expected, np.linspace(0, 1, bins + 1))
     edges[0], edges[-1] = -np.inf, np.inf
     e = np.histogram(expected, bins=edges)[0] / len(expected) + 1e-4

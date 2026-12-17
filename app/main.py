@@ -1,4 +1,12 @@
-"""FastAPI service. Run: .venv/bin/uvicorn app.main:app --port 8001"""
+"""FastAPI service for the credit-risk scorecard.
+
+Run: .venv/bin/uvicorn app.main:app --port 8001
+
+Endpoints: GET /health, /model/info, /metrics, /compare,
+/thresholds, /monitoring; POST /predict, /report. The scorecard
+artifact is loaded once at import (training first if missing);
+the advanced-analysis artifact is loaded lazily per request.
+"""
 from __future__ import annotations
 
 import json
@@ -16,6 +24,10 @@ _ADVANCED = Path(__file__).resolve().parent.parent / "artifacts" / "advanced.jso
 
 
 def _advanced() -> dict:
+    """Load artifacts/advanced.json, running the challenger /
+    threshold / drift analysis first if it does not exist yet.
+    Read from disk on each call so a retrain is picked up without
+    restarting the service."""
     if not _ADVANCED.exists():
         from .advanced import run
         return run()
@@ -48,11 +60,14 @@ class Applicant(BaseModel):
 
 @app.get("/health")
 def health():
+    """Liveness probe; also reports how many features are in use."""
     return {"status": "ok", "features": len(card.a["features"])}
 
 
 @app.get("/model/info")
 def model_info():
+    """Data source, selected features, full IV table and the
+    score-scaling parameters (base score / odds / PDO)."""
     return {"source": card.a["source"], "features": card.a["features"],
             "feature_iv": card.a["all_feature_iv"],
             "scaling": card.a["scaling"]}
@@ -60,16 +75,22 @@ def model_info():
 
 @app.get("/metrics")
 def metrics():
+    """Train/test metrics stored in the artifact at train time
+    (AUC, Gini, KS, 0.5-threshold metrics, score PSI)."""
     return card.a["metrics"]
 
 
 @app.post("/predict")
 def predict(applicant: Applicant):
+    """Score one applicant: default probability, scorecard points,
+    decision, risk level and per-feature contributions."""
     return card.predict_one(applicant.model_dump(exclude_none=True))
 
 
 @app.post("/report")
 def report(applicant: Applicant):
+    """Same as /predict plus a Chinese explainable report
+    (LLM-polished if a key is configured, template otherwise)."""
     pred = card.predict_one(applicant.model_dump(exclude_none=True))
     text, generator = llm_report(pred)
     return {**pred, "report": text, "report_generator": generator}
