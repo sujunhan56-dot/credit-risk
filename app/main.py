@@ -3,7 +3,8 @@
 Run: .venv/bin/uvicorn app.main:app --port 8001
 
 Endpoints: GET /health, /model/info, /metrics, /compare,
-/thresholds, /monitoring; POST /predict, /report. The scorecard
+/thresholds, /monitoring; POST /predict, /predict/batch, /report.
+The scorecard
 artifact is loaded once at import (training first if missing);
 the advanced-analysis artifact is loaded lazily per request.
 """
@@ -35,25 +36,42 @@ def _advanced() -> dict:
 
 
 class Applicant(BaseModel):
-    """All fields optional; missing ones fall back to train-set defaults."""
+    """All fields optional; missing ones fall back to train-set defaults.
+
+    Numeric fields carry sanity ranges: without them a negative
+    duration/amount would fall into the lowest WOE bin and be scored
+    as if it were a short, small loan. Nonsense values are rejected
+    with 422 instead of silently producing a probability. Ranges are
+    deliberately wider than the training data (duration 4-72 months,
+    age 19-75) so plausible applicants are never turned away;
+    installment_commitment / residence_since are 1-4 category codes
+    in the source data.
+    """
     checking_status: str | None = Field(None, examples=["<0"])
-    duration: float | None = Field(None, examples=[24])
+    duration: float | None = Field(
+        None, gt=0, le=360, allow_inf_nan=False, examples=[24])
     credit_history: str | None = None
     purpose: str | None = None
-    credit_amount: float | None = Field(None, examples=[5000])
+    credit_amount: float | None = Field(
+        None, gt=0, allow_inf_nan=False, examples=[5000])
     savings_status: str | None = None
     employment: str | None = None
-    installment_commitment: float | None = None
+    installment_commitment: float | None = Field(
+        None, ge=1, le=4, allow_inf_nan=False)
     personal_status: str | None = None
     other_parties: str | None = None
-    residence_since: float | None = None
+    residence_since: float | None = Field(
+        None, ge=1, le=4, allow_inf_nan=False)
     property_magnitude: str | None = None
-    age: float | None = Field(None, examples=[35])
+    age: float | None = Field(
+        None, ge=18, le=120, allow_inf_nan=False, examples=[35])
     other_payment_plans: str | None = None
     housing: str | None = None
-    existing_credits: float | None = None
+    existing_credits: float | None = Field(
+        None, ge=0, le=50, allow_inf_nan=False)
     job: str | None = None
-    num_dependents: float | None = None
+    num_dependents: float | None = Field(
+        None, ge=0, le=20, allow_inf_nan=False)
     own_telephone: str | None = None
     foreign_worker: str | None = None
 
@@ -85,6 +103,20 @@ def predict(applicant: Applicant):
     """Score one applicant: default probability, scorecard points,
     decision, risk level and per-feature contributions."""
     return card.predict_one(applicant.model_dump(exclude_none=True))
+
+
+class BatchRequest(BaseModel):
+    """1..1000 applicants per call; larger portfolios should page."""
+    applicants: list[Applicant] = Field(..., min_length=1, max_length=1000)
+
+
+@app.post("/predict/batch")
+def predict_batch(req: BatchRequest):
+    """Score many applicants in one call, results in input order,
+    plus a portfolio summary (approval rate, mean probability /
+    score, risk-level counts). Each result matches /predict."""
+    return card.predict_batch(
+        [a.model_dump(exclude_none=True) for a in req.applicants])
 
 
 @app.post("/report")

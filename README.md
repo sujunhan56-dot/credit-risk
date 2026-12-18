@@ -26,7 +26,7 @@ flowchart TD
     API --> REP["app/report.py<br/>POST /report 可解释报告<br/>模板兜底 / 可选 LLM 润色"]
     TRAIN["train.py<br/>训练入口"] --> MODEL
     TRAIN --> ADV
-    TESTS["tests/<br/>19 个测试"] -.->|校验| WOE
+    TESTS["tests/<br/>26 个测试"] -.->|校验| WOE
     TESTS -.->|校验| API
 ```
 
@@ -46,16 +46,22 @@ data/german_credit.csv
                      无 key 走模板兜底，句子全部来自评分卡贡献项
   └─ app/advanced.py challenger 对比(XGBoost/LightGBM) / SHAP / 成本阈值 / PSI 漂移
                      产物 artifacts/advanced.json + artifacts/drift_report.md
-  └─ app/main.py     FastAPI：/health /model/info /metrics /predict /report
+  └─ app/main.py     FastAPI：/health /model/info /metrics /predict /predict/batch /report
                      /compare /thresholds /monitoring
 train.py             训练评分卡+challenger 并打印真实指标
-tests/               19 个测试（WOE/KS/PDO/分值求和/API/SHAP可加性/成本/漂移/
-                     PSI性质/阈值单调性/边界输入/API异常）
+tests/               26 个测试（WOE/KS/PDO/分值求和/API/SHAP可加性/成本/漂移/
+                     PSI性质/阈值单调性/边界输入/API异常/批量打分/入参校验）
 Dockerfile / docker-compose.yml  容器部署（python:3.12-slim，非 root，健康检查）
 ```
 
 合规处理：`foreign_worker`（国籍）、`personal_status`（含性别/婚姻）即使 IV 过线也剔除——
 银行风控不能用敏感属性做授信依据。
+
+入参校验：API 数值字段带合理范围（期限 1~360 月、金额 >0、年龄 18~120、
+`installment_commitment`/`residence_since` 为 1~4 类别码等），无意义数值
+（如负期限会落入最短分箱、反而显得更安全）直接返回 422，不静默打分；
+范围比训练数据（期限 4~72 月、年龄 19~75）放宽，正常申请人不会被误拒。
+缺失字段仍用训练集默认值，未见类别仍取中性 WOE。
 
 ## 真实指标（2026-12-17 实测，seed=42）
 
@@ -149,7 +155,7 @@ python3 -m venv .venv
 .venv/bin/python train.py
 
 # 3) 跑全部测试
-.venv/bin/python -m pytest tests/ -q      # 19 passed
+.venv/bin/python -m pytest tests/ -q      # 26 passed
 
 # 4) 启动 API 服务（保持运行，另开一个终端执行第 5 步）
 .venv/bin/uvicorn app.main:app --port 8001
@@ -158,6 +164,9 @@ python3 -m venv .venv
 curl http://127.0.0.1:8001/health
 curl -X POST http://127.0.0.1:8001/predict -H 'Content-Type: application/json' \
   -d '{"checking_status":"<0","duration":48,"credit_amount":12000,"age":24}'
+curl -X POST http://127.0.0.1:8001/predict/batch -H 'Content-Type: application/json' \
+  -d '{"applicants":[{"checking_status":"<0","duration":48},{"checking_status":"no checking","duration":6}]}'
+  # 批量打分（1~1000 条/次，结果与入参同序，附通过率/平均概率/风险分布汇总）
 curl -X POST http://127.0.0.1:8001/report -H 'Content-Type: application/json' \
   -d '{"checking_status":"<0","duration":48,"credit_amount":12000,"age":24}'
 curl http://127.0.0.1:8001/compare       # 模型对比 + SHAP

@@ -172,3 +172,32 @@ class Scorecard:
                            "medium" if prob_bad >= 0.3 else "low"),
             "contributions": contributions,
         }
+
+    def predict_batch(self, records: list[dict]) -> dict:
+        """Score a list of applicant dicts, preserving input order.
+
+        Each result is exactly what ``predict_one`` returns for that
+        record (batch and single scoring can never diverge); the
+        summary aggregates approval rate, mean probability / score
+        and the risk-level distribution for portfolio-level checks.
+        An empty list yields an empty result set and a zeroed summary
+        (the API layer rejects empty batches before reaching here).
+        """
+        results = [self.predict_one(r) for r in records]
+        n = len(results)
+        levels = {"low": 0, "medium": 0, "high": 0}
+        for r in results:
+            levels[r["risk_level"]] += 1
+        summary = {
+            "n": n,
+            "approval_rate": (round(sum(r["decision"] == "approve"
+                                        for r in results) / n, 4)
+                              if n else 0.0),
+            "mean_prob_default": (round(sum(r["prob_default"]
+                                            for r in results) / n, 4)
+                                  if n else 0.0),
+            "mean_score": (round(sum(r["score"] for r in results) / n, 1)
+                           if n else 0.0),
+            "risk_levels": levels,
+        }
+        return {"results": results, "summary": summary}
